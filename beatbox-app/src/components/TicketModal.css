@@ -1,0 +1,265 @@
+.ticket-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 1rem;
+  animation: fadeIn 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.ticket-modal-container {
+  position: relative;
+  width: 100%;
+  max-width: 800px;
+  background: #111;
+  border-radius: 24px;
+  box-shadow: 0 30px 60px rgba(0,0,0,0.7);
+  border: 1px solid rgba(255,255,255,0.08);
+  overflow: hidden;
+  animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes slideUp {
+  from { transform: translateY(40px) scale(0.95); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+.ticket-modal-close {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.25rem;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.1);
+  border: none;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 10;
+  transition: all 0.2s;
+}
+
+.ticket-modal-close:hover {
+  background: rgba(255,255,255,0.2);
+  transform: rotate(90deg);
+}
+
+/* Modal Content Layout */
+.ticket-modal-content {
+  display: flex;
+  flex-direction: column;
+}
+
+@media (min-width: 768px) {
+  .ticket-modal-content {
+    flex-direction: row;
+  }
+}
+
+/* Left Side: Ticket Details */
+.ticket-modal-left {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: #151515;
+}
+
+.ticket-modal-header {
+  padding: 2rem 2rem 1.5rem;
+  background: linear-gradient(180deg, #1f1f1f 0%, #151515 100%);
+  border-bottom: 1px dashed rgba(255,255,255,0.1);
+}
+
+.entry-pass-label {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--accent-orange);
+  margin-bottom: 0.5rem;
+}
+
+.ticket-modal-title {
+  font-size: 2rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -1px;
+  line-height: 1.1;
+  margin-bottom: 0.25rem;
+}
+
+.ticket-modal-subtitle {
+  font-size: 1.1rem;
+  color: var(--text-secondary);
+  font-family: var(--font-heading);
+}
+
+/* Event Info */
+.ticket-modal-info {
+  padding: 1.5rem 2rem;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.5rem;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.info-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.info-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.info-value {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* Personal Info Grid */
+.ticket-personal-info {
+  padding: 1.5rem 2rem;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  background: rgba(0,0,0,0.2);
+}
+
+.ticket-personal-info .info-block.wide {
+  grid-column: span 3;
+}
+
+@media (min-width: 640px) {
+  .ticket-personal-info .info-block.wide {
+    grid-column: span 1;
+  }
+}
+
+/* Right Side: QR & Barcode */
+.ticket-modal-right {
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-primary);
+  border-left: 1px dashed rgba(255,255,255,0.1);
+}
+
+@media (max-width: 767px) {
+  .ticket-modal-right {
+    border-left: none;
+    border-top: 1px dashed rgba(255,255,255,0.1);
+  }
+}
+
+.qr-box {
+  background: #fff;
+  padding: 1.5rem;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+  margin-bottom: 1rem;
+}
+
+.qr-caption {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  margin-bottom: 2rem;
+}
+
+.barcode-placeholder {
+  width: 100%;
+  max-width: 250px;
+  height: 60px;
+  background: repeating-linear-gradient(
+    90deg,
+    #fff,
+    #fff 2px,
+    #000 2px,
+    #000 6px,
+    #fff 6px,
+    #fff 8px,
+    #000 8px,
+    #000 10px,
+    #fff 10px,
+    #fff 14px,
+    #000 14px,
+    #000 16px
+  );
+  opacity: 0.8;
+  margin-bottom: 0.5rem;
+}
+
+.barcode-text {
+  font-family: monospace;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  letter-spacing: 4px;
+}
+
+/* Modal Footer Actions */
+.ticket-modal-footer {
+  padding: 1.5rem 2rem;
+  background: var(--bg-card);
+  border-top: 1px solid rgba(255,255,255,0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+@media (min-width: 640px) {
+  .ticket-modal-footer {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.modal-actions {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.btn-wallet {
+  background: #000;
+  color: #fff;
+  border: 1px solid rgba(255,255,255,0.2);
+}
+
+.btn-wallet:hover {
+  background: #111;
+  border-color: rgba(255,255,255,0.4);
+}
+
+.modal-instruction {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  max-width: 300px;
+  line-height: 1.5;
+}
