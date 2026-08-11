@@ -1,34 +1,43 @@
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Ticket, Calendar, MapPin, Download, ArrowRight } from 'lucide-react';
 import { useBooking } from '../context/BookingContext';
+import { ticketService } from '../services/api';
 import './MyTickets.css';
-
-const PAST_TICKETS = [
-  {
-    id: 'MT-001',
-    artist: 'The SIGIT',
-    tourName: 'Loud & Wild Tour',
-    date: '16 Aug 2026',
-    venue: 'Basket Hall Senayan, Jakarta',
-    ticketType: 'VIP Lounge',
-    status: 'Used',
-    image: 'https://images.unsplash.com/photo-1540039155732-6761b54cb9f3?q=80&w=400&auto=format&fit=crop',
-  },
-  {
-    id: 'MT-002',
-    artist: 'The Panturas',
-    tourName: 'Surf The Night',
-    date: '29 Aug 2026',
-    venue: 'Sabuga, Bandung',
-    ticketType: 'Festival Standing',
-    status: 'Upcoming',
-    image: 'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?q=80&w=400&auto=format&fit=crop',
-  }
-];
 
 export default function MyTickets() {
   const { booking } = useBooking();
+  const [pastTickets, setPastTickets] = useState([]);
   const hasActiveTicket = booking.bookingId && booking.paymentStatus === 'success';
+
+  useEffect(() => {
+    const fetchTickets = async () => {
+      try {
+        const res = await ticketService.getMyTickets();
+        
+        const mappedTickets = res.data.map(ticket => {
+          const firstItem = ticket.order?.items && ticket.order.items[0] ? ticket.order.items[0] : null;
+          const event = firstItem?.category?.event;
+
+          return {
+            id: ticket.ticket_code,
+            artist: event?.artist?.name || event?.name || 'Artist',
+            tourName: event?.name || 'Event',
+            date: event?.date || 'Unknown Date',
+            venue: event?.venue || 'Unknown Venue',
+            ticketType: firstItem?.category?.name || 'General',
+            status: ticket.status === 'valid' ? 'Upcoming' : 'Used',
+            image: event?.artist?.image || 'https://images.unsplash.com/photo-1540039155732-6761b54cb9f3?q=80&w=400&auto=format&fit=crop',
+          };
+        });
+
+        setPastTickets(mappedTickets);
+      } catch (err) {
+        console.error(err);
+      }
+    };
+    fetchTickets();
+  }, []);
 
   return (
     <div className="my-tickets-page page-fade-in">
@@ -76,36 +85,40 @@ export default function MyTickets() {
         <div className="tickets-section">
           <h2 className="tickets-section-title">Order History</h2>
           <div className="tickets-list">
-            {PAST_TICKETS.map(t => (
-              <div key={t.id} className="ticket-item glass">
-                <div className="ticket-item-image-wrapper">
-                  <img src={t.image} alt={t.artist} className="ticket-item-image" />
-                </div>
-                <div className="ticket-item-info">
-                  <div className="ticket-item-header">
-                    <div>
-                      <h3>{t.artist}</h3>
-                      <p className="ticket-tour">{t.tourName}</p>
+            {pastTickets.length === 0 ? (
+              <div style={{ padding: '2rem', textAlign: 'center' }}>No ticket history found.</div>
+            ) : (
+              pastTickets.map(t => (
+                <div key={t.id} className="ticket-item glass">
+                  <div className="ticket-item-image-wrapper">
+                    <img src={t.image} alt={t.artist} className="ticket-item-image" />
+                  </div>
+                  <div className="ticket-item-info">
+                    <div className="ticket-item-header">
+                      <div>
+                        <h3>{t.artist}</h3>
+                        <p className="ticket-tour">{t.tourName}</p>
+                      </div>
+                      <span className={`ticket-status-pill ${t.status === 'Used' ? 'used' : 'upcoming'}`}>
+                        {t.status}
+                      </span>
                     </div>
-                    <span className={`ticket-status-pill ${t.status === 'Used' ? 'used' : 'upcoming'}`}>
-                      {t.status}
-                    </span>
+                    <div className="ticket-item-meta">
+                      <span><Calendar size={14} /> {t.date}</span>
+                      <span><MapPin size={14} /> {t.venue}</span>
+                      <span><Ticket size={14} /> {t.ticketType}</span>
+                    </div>
+                    <div className="ticket-item-id">Booking ID: <strong>{t.id}</strong></div>
                   </div>
-                  <div className="ticket-item-meta">
-                    <span><Calendar size={14} /> {t.date}</span>
-                    <span><MapPin size={14} /> {t.venue}</span>
-                    <span><Ticket size={14} /> {t.ticketType}</span>
+                  <div className="ticket-item-actions">
+                    {t.status === 'Upcoming' && (
+                      <button className="btn btn-primary btn-sm">View Ticket</button>
+                    )}
+                    <button className="btn btn-outline btn-sm"><Download size={14} /> Download</button>
                   </div>
-                  <div className="ticket-item-id">Booking ID: <strong>{t.id}</strong></div>
                 </div>
-                <div className="ticket-item-actions">
-                  {t.status === 'Upcoming' && (
-                    <button className="btn btn-primary btn-sm">View Ticket</button>
-                  )}
-                  <button className="btn btn-outline btn-sm"><Download size={14} /> Download</button>
-                </div>
-              </div>
-            ))}
+              ))
+            )}
           </div>
         </div>
 

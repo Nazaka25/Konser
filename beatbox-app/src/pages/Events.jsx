@@ -40,12 +40,12 @@ export default function Events() {
   }, [searchTerm, activeCategory]);
 
   const categories = [
-    { name: 'All Events', count: 42, icon: '🌟' },
-    { name: 'Alternative', count: 12, icon: '🎸' },
-    { name: 'Indie Rock', count: 18, icon: '🎤' },
-    { name: 'Surf Rock', count: 5, icon: '🌊' },
-    { name: 'Post-Punk', count: 7, icon: '⚡' },
-    { name: 'Pop Rock', count: 0, icon: '🎹' }
+    { name: 'All Events', count: 42},
+    { name: 'Alternative', count: 12},
+    { name: 'Indie Rock', count: 18},
+    { name: 'Surf Rock', count: 5},
+    { name: 'Post-Punk', count: 7},
+    { name: 'Pop Rock', count: 0}
   ];
 
   // Filtering is now largely handled by the API, but we keep this variable for consistency
@@ -196,7 +196,18 @@ export default function Events() {
           ) : filteredEvents.length > 0 ? (
             <div className="events-grid">
               {filteredEvents.map(event => (
-                <EventCard key={event.id} event={event} />
+                <EventCard key={event.id} event={{
+                  id: event.slug || event.id,
+                  artist: event.artist?.name || 'Artist',
+                  tourName: event.name,
+                  date: event.date,
+                  time: event.time,
+                  venue: event.venue || 'Venue',
+                  city: '', // Optional or parse from venue
+                  price: 'Rp 500,000', 
+                  image: event.artist?.image || 'https://images.unsplash.com/photo-1540039155732-6761b54cb9f3?q=80&w=800&auto=format&fit=crop',
+                  status: 'Selling Fast'
+                }} />
               ))}
             </div>
           ) : (

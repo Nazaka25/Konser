@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Shield, Lock, ChevronDown, ChevronRight, HelpCircle, MessageCircle } from 'lucide-react';
 import Stepper from '../components/Stepper';
 import { useBooking } from '../context/BookingContext';
+import { orderService, paymentService } from '../services/api';
 import './Payment.css';
 
 const PAYMENT_METHODS = {
@@ -18,6 +19,7 @@ export default function Payment() {
   const [secondsLeft, setSecondsLeft] = useState(14 * 60 + 56);
   const [selectedMethod, setSelectedMethod] = useState(null);
   const [expandedSection, setExpandedSection] = useState(null);
+  const [isLoading, setIsLoading] = useState(false);
 
   // Redirect if missing info
   useEffect(() => {
@@ -44,9 +46,30 @@ export default function Payment() {
   const mins = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
   const secs = String(secondsLeft % 60).padStart(2, '0');
 
-  const handleConfirm = () => {
-    updateBooking({ paymentStatus: 'success' });
-    navigate('/payment/success');
+  const handleConfirm = async () => {
+    try {
+      setIsLoading(true);
+      
+      const orderRes = await orderService.create({
+        items: [{
+          ticket_category_id: ticket.id,
+          quantity: qty
+        }]
+      });
+      const orderData = orderRes.data;
+
+      await paymentService.initiate({
+        order_id: orderData.id
+      });
+
+      updateBooking({ paymentStatus: 'success', bookingId: orderData.order_code });
+      navigate('/payment/success');
+    } catch (error) {
+      console.error('Payment failed:', error);
+      alert('Failed to process payment. ' + (error.response?.data?.message || ''));
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const event = booking.event || { title: 'THE VOID ECHOES', venue: 'GBK Stadium', city: 'Jakarta', date: '24 October 2026' };
@@ -168,8 +191,8 @@ export default function Payment() {
                   </ol>
                 </div>
 
-                <button onClick={handleConfirm} className="btn btn-primary btn-block btn-glow payment-cta">
-                  I'VE COMPLETED PAYMENT
+                <button onClick={handleConfirm} disabled={isLoading} className="btn btn-primary btn-block btn-glow payment-cta">
+                  {isLoading ? 'PROCESSING PAYMENT...' : 'I\'VE COMPLETED PAYMENT'}
                 </button>
                 <button onClick={() => navigate('/events/the-void-echoes')} className="btn btn-outline btn-block mt-2">
                   CANCEL PAYMENT

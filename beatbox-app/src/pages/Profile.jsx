@@ -1,42 +1,59 @@
 import { useState, useEffect } from 'react';
-import { Link, Outlet } from 'react-router-dom';
+import { Link, Outlet, useNavigate } from 'react-router-dom';
 import { Pencil, MapPin, Filter, Download } from 'lucide-react';
 import './Profile.css';
 
-const RECENT_ORDERS = [
-  {
-    id: 'BBX-9921-X',
-    title: 'The Panturas: Galeso Tour 2024',
-    venue: 'Basket Hall Senayan',
-    city: 'Jakarta',
-    image: 'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?q=80&w=400&auto=format&fit=crop',
-    date: 'Ordered Mar 12, 2024',
-    status: '2 TICKETS',
-    statusType: 'active',
-    price: 'Rp450.000',
-    action: 'View Ticket',
-    link: '/profile/ticket/BBX-9921-X'
-  },
-  {
-    id: 'BBX-1022-Y',
-    title: 'Reality Club Indo Tour',
-    venue: 'Saparua Park',
-    city: 'Bandung',
-    image: 'https://images.unsplash.com/photo-1540039155732-6761b54cb9f3?q=80&w=400&auto=format&fit=crop',
-    date: 'Ordered Jan 05, 2024',
-    status: 'COMPLETED',
-    statusType: 'completed',
-    price: 'Rp325.000',
-    action: 'View Details',
-    link: '#' // Usually would go to a past order detail
-  }
-];
+import { orderService, authService } from '../services/api';
 
 export default function Profile() {
   const [activeTab, setActiveTab] = useState('PURCHASE HISTORY');
+  const [orders, setOrders] = useState([]);
+  const [user, setUser] = useState(null);
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    localStorage.removeItem('beatbox_token');
+    navigate('/');
+    window.location.reload();
+  };
 
   useEffect(() => {
     window.scrollTo(0, 0);
+    
+    const fetchProfileData = async () => {
+      try {
+        const userRes = await authService.me();
+        setUser(userRes.data);
+
+        const ordersRes = await orderService.getAll();
+        
+        // Map backend orders to frontend format
+        const mappedOrders = ordersRes.data.map(order => {
+          const firstItem = order.items && order.items[0] ? order.items[0] : null;
+          const event = firstItem?.category?.event;
+          
+          return {
+            id: order.order_code,
+            title: event?.name || 'Event Ticket',
+            venue: event?.venue || 'Venue',
+            city: '',
+            image: event?.artist?.image || 'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?q=80&w=400&auto=format&fit=crop',
+            date: `Ordered on ${new Date(order.created_at).toLocaleDateString()}`,
+            status: order.status === 'verified' ? `${order.items.reduce((acc, item) => acc + item.quantity, 0)} TICKETS` : order.status.toUpperCase(),
+            statusType: order.status === 'verified' ? 'active' : (order.status === 'pending' ? 'pending' : 'completed'),
+            price: `Rp${Number(order.total_amount).toLocaleString('id-ID')}`,
+            action: order.status === 'verified' ? 'View Ticket' : 'View Details',
+            link: order.status === 'verified' ? `/profile/ticket/${order.order_code}` : '#'
+          };
+        });
+        
+        setOrders(mappedOrders);
+      } catch (e) {
+        console.error(e);
+      }
+    };
+    
+    fetchProfileData();
   }, []);
 
   return (
@@ -59,8 +76,8 @@ export default function Profile() {
             
             <div className="profile-details">
               <span className="vip-badge">VIP MEMBER</span>
-              <h1 className="profile-name">Budi Santoso</h1>
-              <p className="profile-email">budi.rock@indie.id</p>
+              <h1 className="profile-name">{user ? user.name : 'Loading...'}</h1>
+              <p className="profile-email">{user ? user.email : 'Loading...'}</p>
             </div>
           </div>
           
@@ -88,7 +105,7 @@ export default function Profile() {
               {tab}
             </button>
           ))}
-          <button className="tab-btn tab-logout">LOGOUT</button>
+          <button className="tab-btn tab-logout" onClick={handleLogout}>LOGOUT</button>
         </div>
 
         {/* Tab Content */}
@@ -103,39 +120,43 @@ export default function Profile() {
             </div>
 
             <div className="orders-list">
-              {RECENT_ORDERS.map((order) => (
-                <div key={order.id} className="order-card glass">
-                  
-                  <div className="order-info-group">
-                    <div className="order-img-wrapper">
-                      <img src={order.image} alt={order.title} className="order-img" />
-                    </div>
-                    <div className="order-details">
-                      <h3 className="order-title">{order.title}</h3>
-                      <p className="order-venue">
-                        <MapPin size={12} /> {order.venue}, {order.city}
-                      </p>
-                      <div className="order-meta">
-                        <span className={`ticket-badge ${order.statusType}`}>
-                          {order.status}
-                        </span>
-                        <span className="order-date">{order.date}</span>
+              {orders.length === 0 ? (
+                <div style={{ textAlign: 'center', padding: '2rem' }}>No recent orders.</div>
+              ) : (
+                orders.map((order) => (
+                  <div key={order.id} className="order-card glass">
+                    
+                    <div className="order-info-group">
+                      <div className="order-img-wrapper">
+                        <img src={order.image} alt={order.title} className="order-img" />
+                      </div>
+                      <div className="order-details">
+                        <h3 className="order-title">{order.title}</h3>
+                        <p className="order-venue">
+                          <MapPin size={12} /> {order.venue}
+                        </p>
+                        <div className="order-meta">
+                          <span className={`ticket-badge ${order.statusType}`}>
+                            {order.status}
+                          </span>
+                          <span className="order-date">{order.date}</span>
+                        </div>
                       </div>
                     </div>
+                    
+                    <div className="order-actions-group">
+                      <span className="order-price">{order.price}</span>
+                      <Link 
+                        to={order.link} 
+                        className={`btn btn-sm ${order.statusType === 'active' ? 'btn-primary' : 'btn-secondary'}`}
+                      >
+                        {order.action}
+                      </Link>
+                    </div>
+                    
                   </div>
-                  
-                  <div className="order-actions-group">
-                    <span className="order-price">{order.price}</span>
-                    <Link 
-                      to={order.link} 
-                      className={`btn btn-sm ${order.statusType === 'active' ? 'btn-primary' : 'btn-secondary'}`}
-                    >
-                      {order.action}
-                    </Link>
-                  </div>
-                  
-                </div>
-              ))}
+                ))
+              )}
             </div>
           </div>
         )}

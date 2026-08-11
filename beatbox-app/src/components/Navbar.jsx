@@ -6,9 +6,14 @@ import './Navbar.css';
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const location = useLocation();
 
   useEffect(() => {
+    // Check auth status
+    const token = localStorage.getItem('beatbox_token');
+    setIsAuthenticated(!!token);
+
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 50);
     };
@@ -59,12 +64,20 @@ export default function Navbar() {
 
         {/* Right: Auth */}
         <div className="nav-auth">
-          <Link to="/login" className="btn btn-secondary nav-login">
-            Login
-          </Link>
-          <Link to="/register" className="btn btn-primary nav-register">
-            Register
-          </Link>
+          {isAuthenticated ? (
+            <Link to="/profile" className="btn btn-primary nav-profile">
+              My Profile
+            </Link>
+          ) : (
+            <>
+              <Link to="/login" className="btn btn-secondary nav-login">
+                Login
+              </Link>
+              <Link to="/register" className="btn btn-primary nav-register">
+                Register
+              </Link>
+            </>
+          )}
         </div>
 
         {/* Mobile Menu Toggle */}
@@ -92,12 +105,20 @@ export default function Navbar() {
             ))}
           </div>
           <div className="mobile-nav-auth">
-            <Link to="/login" className="btn btn-secondary btn-block" onClick={() => setMobileMenuOpen(false)}>
-              Login
-            </Link>
-            <Link to="/register" className="btn btn-primary btn-block" onClick={() => setMobileMenuOpen(false)}>
-              Register
-            </Link>
+            {isAuthenticated ? (
+              <Link to="/profile" className="btn btn-primary btn-block" onClick={() => setMobileMenuOpen(false)}>
+                My Profile
+              </Link>
+            ) : (
+              <>
+                <Link to="/login" className="btn btn-secondary btn-block" onClick={() => setMobileMenuOpen(false)}>
+                  Login
+                </Link>
+                <Link to="/register" className="btn btn-primary btn-block" onClick={() => setMobileMenuOpen(false)}>
+                  Register
+                </Link>
+              </>
+            )}
           </div>
         </div>
       )}

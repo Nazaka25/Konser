@@ -44,7 +44,7 @@ export default function Login() {
       </div>
 
       <div className="auth-header">
-        <h2 className="auth-title">Welcome Back 👋</h2>
+        <h2 className="auth-title">Welcome Back</h2>
         <p className="auth-subtitle">Login to access your tickets and bookings</p>
       </div>
 

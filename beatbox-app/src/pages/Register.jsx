@@ -1,8 +1,46 @@
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Disc } from 'lucide-react';
+import { authService } from '../services/api';
 import './AuthPages.css';
 
 export default function Register() {
+  const navigate = useNavigate();
+  const [formData, setFormData] = useState({ name: '', email: '', password: '', confirmPassword: '' });
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState(null);
+
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.id]: e.target.value });
+  };
+
+  const handleRegister = async (e) => {
+    e.preventDefault();
+    if (formData.password !== formData.confirmPassword) {
+      return setError('Passwords do not match');
+    }
+    
+    try {
+      setIsLoading(true);
+      setError(null);
+      const res = await authService.register({
+        name: formData.name,
+        email: formData.email,
+        password: formData.password
+      });
+      
+      const token = res.data.token || res.data.access_token;
+      if (token) {
+        localStorage.setItem('beatbox_token', token);
+      }
+      navigate('/profile');
+    } catch (err) {
+      console.error('Registration failed:', err);
+      setError(err.response?.data?.message || 'Registration failed.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
   return (
     <div className="auth-form-container">
 
@@ -15,11 +53,16 @@ export default function Register() {
       </div>
 
       <div className="auth-header">
-        <h2 className="auth-title">Create Account 🎶</h2>
+        <h2 className="auth-title">Create Account</h2>
         <p className="auth-subtitle">Join BEATBOX and never miss a show</p>
       </div>
 
-      <form className="auth-form" onSubmit={(e) => e.preventDefault()}>
+      <form className="auth-form" onSubmit={handleRegister}>
+        {error && (
+          <div style={{ padding: '0.75rem', marginBottom: '1rem', background: 'rgba(239, 68, 68, 0.1)', border: '1px solid var(--status-danger)', borderRadius: 'var(--radius-sm)', color: 'var(--status-danger)', fontSize: '0.85rem' }}>
+            {error}
+          </div>
+        )}
         <div className="form-group">
           <label htmlFor="name" className="form-label">Full Name</label>
           <input 
@@ -27,6 +70,8 @@ export default function Register() {
             id="name" 
             className="form-input" 
             placeholder="John Doe"
+            value={formData.name}
+            onChange={handleChange}
             required
           />
         </div>
@@ -38,6 +83,8 @@ export default function Register() {
             id="email" 
             className="form-input" 
             placeholder="name@example.com"
+            value={formData.email}
+            onChange={handleChange}
             required
           />
         </div>
@@ -49,6 +96,8 @@ export default function Register() {
             id="password" 
             className="form-input" 
             placeholder="Create a strong password"
+            value={formData.password}
+            onChange={handleChange}
             required
           />
         </div>
@@ -60,6 +109,8 @@ export default function Register() {
             id="confirmPassword" 
             className="form-input" 
             placeholder="Re-enter your password"
+            value={formData.confirmPassword}
+            onChange={handleChange}
             required
           />
         </div>
@@ -68,8 +119,8 @@ export default function Register() {
           By registering, you agree to our <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.
         </p>
 
-        <button type="submit" className="btn btn-block auth-submit">
-          Create My Account
+        <button type="submit" className="btn btn-block auth-submit" disabled={isLoading}>
+          {isLoading ? 'Creating Account...' : 'Create My Account'}
         </button>
       </form>
 

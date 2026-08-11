@@ -38,11 +38,12 @@ export default function Checkout() {
   const secs = String(secondsLeft % 60).padStart(2, '0');
 
   const validate = (field, value) => {
+    const v = value || '';
     switch (field) {
-      case 'fullName': return value.trim().length < 2 ? 'Full name is required' : '';
-      case 'identityNumber': return value.trim().length < 8 ? 'Valid ID number is required' : '';
-      case 'email': return !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) ? 'Valid email is required' : '';
-      case 'phone': return value.trim().length < 8 ? 'Valid phone number is required' : '';
+      case 'fullName': return v.trim().length < 2 ? 'Full name is required' : '';
+      case 'identityNumber': return v.trim().length < 8 ? 'Valid ID number is required' : '';
+      case 'email': return !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? 'Valid email is required' : '';
+      case 'phone': return v.trim().length < 8 ? 'Valid phone number is required' : '';
       default: return '';
     }
   };

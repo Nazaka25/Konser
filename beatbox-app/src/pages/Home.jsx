@@ -62,19 +62,18 @@ export default function Home() {
         ) : filteredConcerts.length > 0 ? (
           <div className="concerts-grid">
             {filteredConcerts.map((concert) => (
-              // Map database fields to the ConcertCard expected props
               <ConcertCard 
                 key={concert.id} 
                 concert={{
                   id: concert.slug || concert.id,
                   artist: concert.artist?.name || 'Artist',
-                  tourName: concert.title,
-                  date: concert.event_date,
-                  venue: concert.venue?.name || 'Venue',
-                  city: concert.venue?.city || 'City',
-                  price: 450000, // Price usually comes from min ticket category
-                  image: concert.banner || 'https://images.unsplash.com/photo-1540039155732-6761b54cb9f3?q=80&w=800&auto=format&fit=crop',
-                  category: concert.artist?.genre || 'Indie'
+                  tourName: concert.name,
+                  date: concert.date,
+                  venue: concert.venue || 'Venue',
+                  city: '', // Optional, or parse from venue if needed
+                  price: 500000, 
+                  image: concert.artist?.image || 'https://images.unsplash.com/photo-1540039155732-6761b54cb9f3?q=80&w=800&auto=format&fit=crop',
+                  category: concert.artist?.description || 'Indie'
                 }} 
               />
             ))}

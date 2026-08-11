@@ -32,14 +32,14 @@ export default function EventDetail() {
         const ticketsData = ticketsRes.data.data || ticketsRes.data;
 
         setEvent({
-          title: eventData.title || "THE VOID ECHOES",
+          title: eventData.name || "THE VOID ECHOES",
           subtitle: eventData.description || "A night where independent music comes together.",
-          date: eventData.event_date || "Oct 24, 2026",
-          time: eventData.start_time || "19:00 WIB",
-          venue: eventData.venue?.name || "GBK Stadium",
-          city: eventData.venue?.city || "Jakarta",
+          date: eventData.date || "Oct 24, 2026",
+          time: eventData.time || "19:00 WIB",
+          venue: eventData.venue || "GBK Stadium",
+          city: "",
           gate: "Gate 4",
-          image: eventData.banner || "https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?q=80&w=2000&auto=format&fit=crop"
+          image: eventData.artist?.image || "https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?q=80&w=2000&auto=format&fit=crop"
         });
 
         // Map database ticket categories to frontend format
@@ -48,8 +48,8 @@ export default function EventDetail() {
           name: t.name,
           priceStr: `Rp${Number(t.price).toLocaleString('id-ID')}`,
           price: Number(t.price),
-          badge: t.remaining_stock < 50 ? 'Selling Fast' : null,
-          benefits: t.description ? t.description.split(',') : ['General Admission']
+          badge: (t.quota - t.sold) < 50 ? 'Selling Fast' : null,
+          benefits: ['General Admission']
         }));
         
         setTickets(mappedTickets.length > 0 ? mappedTickets : []);
